@@ -1,6 +1,5 @@
-import grpc
-from discordproxy.discord_api_pb2 import Embed, SendDirectMessageRequest
-from discordproxy.discord_api_pb2_grpc import DiscordApiStub
+from discordproxy.client import DiscordClient
+from discordproxy.discord_api_pb2 import Embed
 
 from allianceauth.notifications.models import Notification
 from allianceauth.services.hooks import get_extension_logger
@@ -61,24 +60,10 @@ def forward_notification_to_discord(
         timestamp=timestamp,
         footer=footer,
     )
-    _send_message_to_discord_user(discord_uid=discord_uid, embed=embed)
+    target = f"localhost:{DISCORDNOTIFY_DISCORDPROXY_PORT}"
+    client = DiscordClient(target=target, timeout=30)
+    client.create_direct_message(user_id=discord_uid, embed=embed)
     _mark_as_viewed(notification_id)
-
-
-def _send_message_to_discord_user(discord_uid: int, embed: Embed):
-    with grpc.insecure_channel(
-        f"localhost:{DISCORDNOTIFY_DISCORDPROXY_PORT}"
-    ) as channel:
-        client = DiscordApiStub(channel)
-        request = SendDirectMessageRequest(user_id=discord_uid, embed=embed)
-        try:
-            client.SendDirectMessage(request)
-        except grpc.RpcError as e:
-            logger.error(
-                "Failed to send message to Discord API: %s: %s",
-                e.code(),
-                e.details(),
-            )
 
 
 def _mark_as_viewed(notification_id):

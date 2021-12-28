@@ -42,7 +42,7 @@ setup(
     python_requires="~=3.6",
     install_requires=[
         "allianceauth>=2.8.2",
-        "discordproxy",
+        "discordproxy>=0.4",
         "allianceauth-app-utils>=1.0.2",
     ],
 )

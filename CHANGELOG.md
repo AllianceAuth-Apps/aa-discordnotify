@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Now shows app logo and name in footer
 - Update CI for AA 2.9+ / Django 3.2
+- Replace native gRPC client with DiscordClient
 
 ## [1.0.1] - 2021-05-24
 
