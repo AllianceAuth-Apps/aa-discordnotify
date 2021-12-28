@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased] - yyyy-mm-dd
 
+### Changed
+
+- Now shows app logo and name in footer
+
 ## [1.0.1] - 2021-05-24
 
 ### Changed

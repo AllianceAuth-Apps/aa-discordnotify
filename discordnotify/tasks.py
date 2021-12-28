@@ -18,7 +18,7 @@ def task_forward_notification_to_discord(
     level: str,
     timestamp: str,
 ):
-    logger.info("Started task to forward notification %d", notification_id)
+    logger.info("Started task to forward notification %d to Discord", notification_id)
     forward_notification_to_discord(
         notification_id=notification_id,
         discord_uid=discord_uid,

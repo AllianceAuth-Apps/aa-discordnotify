@@ -2,8 +2,6 @@ import grpc
 from discordproxy.discord_api_pb2 import Embed, SendDirectMessageRequest
 from discordproxy.discord_api_pb2_grpc import DiscordApiStub
 
-from django.conf import settings
-
 from allianceauth.notifications.models import Notification
 from allianceauth.services.hooks import get_extension_logger
 from app_utils.logging import LoggerAddTag
@@ -40,21 +38,28 @@ def forward_notification_to_discord(
     level: str,
     timestamp: str,
 ):
-    logger.info("Forwarding notification %d to %s", notification_id, discord_uid)
+    logger.info(
+        "Forwarding notification %d to Discord user %s", notification_id, discord_uid
+    )
     description = message.strip()
     if len(description) > MAX_LENGTH_DESCRIPTION:
         description = description[: (MAX_LENGTH_DESCRIPTION - 6)] + " [...]"
+    author = Embed.Author(
+        name="Alliance Auth Notification",
+        icon_url=static_file_absolute_url("icons/apple-touch-icon.png"),
+    )
+    footer = Embed.Footer(
+        text=__title__,
+        icon_url=static_file_absolute_url("discordnotify/discordnotify_logo.png"),
+    )
     embed = Embed(
-        author=Embed.Author(
-            name="Alliance Auth Notification",
-            icon_url=static_file_absolute_url("icons/apple-touch-icon.png"),
-        ),
+        author=author,
         title=title.strip()[:MAX_LENGTH_TITLE],
         url=reverse_absolute("notifications:view", args=[notification_id]),
         description=description,
         color=COLOR_MAP.get(level, None),
         timestamp=timestamp,
-        footer=Embed.Footer(text=settings.SITE_NAME),
+        footer=footer,
     )
     _send_message_to_discord_user(discord_uid=discord_uid, embed=embed)
     _mark_as_viewed(notification_id)
