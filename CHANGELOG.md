@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Changed
 
 - Now shows app logo and name in footer
+- Update CI for AA 2.9+ / Django 3.2
 
 ## [1.0.1] - 2021-05-24
 
