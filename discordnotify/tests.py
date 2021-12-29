@@ -1,6 +1,8 @@
 from unittest.mock import patch
 
-from discordproxy.exceptions import DiscordProxyException
+import grpc
+from celery.exceptions import Retry
+from discordproxy.exceptions import DiscordProxyException, DiscordProxyTimeoutError
 
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
@@ -10,20 +12,23 @@ from django.urls import reverse
 from allianceauth.notifications import notify
 from allianceauth.notifications.models import Notification
 from allianceauth.services.modules.discord.models import DiscordUser
+from app_utils.testing import create_fake_user
 
 from . import views
 from .signals import forward_new_notifications
+from .tasks import task_forward_notification_to_discord
 
 CORE_PATH = "discordnotify.core"
 SIGNALS_PATH = "discordnotify.signals"
 VIEWS_PATH = "discordnotify.views"
+TASKS_PATH = "discordnotify.tasks"
 
 
-@patch(CORE_PATH + ".DiscordClient.create_direct_message")
+@patch(CORE_PATH + ".DiscordClient.create_direct_message", spec=True)
 @override_settings(CELERY_ALWAYS_EAGER=True)
 class TestIntegration(TestCase):
     def setUp(self) -> None:
-        self.user = User.objects.create_user("Bruce Wayne")
+        self.user = create_fake_user(1001, "Bruce Wayne")
 
     @patch(SIGNALS_PATH + ".DISCORDNOTIFY_ENABLED", True)
     @patch(SIGNALS_PATH + ".DISCORDNOTIFY_SUPERUSER_ONLY", False)
@@ -187,3 +192,44 @@ class TestViews(TestCase):
         self.assertEqual(response.url, reverse("authentication:dashboard"))
         self.assertTrue(spy_notify.called)
         self.assertTrue(spy_messages_plus.success.called)
+
+
+@patch(TASKS_PATH + ".logger", spec=True)
+@patch(TASKS_PATH + ".forward_notification_to_discord", spec=True)
+class TestTasks(TestCase):
+    def test_should_send_notification(
+        self, mock_forward_notification_to_discord, mock_logger
+    ):
+        # when
+        task_forward_notification_to_discord(
+            notification_id=1,
+            discord_uid=2,
+            title="title",
+            message="message",
+            level="INFO",
+            timestamp="abc",
+        )
+        # then
+        self.assertTrue(mock_forward_notification_to_discord.called)
+        self.assertTrue(mock_logger.info.called)
+
+    def test_should_retry_when_timeout_reached(
+        self, mock_forward_notification_to_discord, mock_logger
+    ):
+        # given
+        timeout_exception = DiscordProxyTimeoutError(
+            status=grpc.StatusCode.DEADLINE_EXCEEDED, details="Timeout"
+        )
+        mock_forward_notification_to_discord.side_effect = timeout_exception
+        # when
+        with self.assertRaises(Retry):
+            task_forward_notification_to_discord(
+                notification_id=1,
+                discord_uid=2,
+                title="title",
+                message="message",
+                level="INFO",
+                timestamp="abc",
+            )
+        self.assertTrue(mock_forward_notification_to_discord.called)
+        self.assertTrue(mock_logger.warning.called)

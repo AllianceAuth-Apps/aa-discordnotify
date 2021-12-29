@@ -2,14 +2,10 @@ from discordproxy.client import DiscordClient
 from discordproxy.discord_api_pb2 import Embed
 
 from allianceauth.notifications.models import Notification
-from allianceauth.services.hooks import get_extension_logger
-from app_utils.logging import LoggerAddTag
 from app_utils.urls import reverse_absolute, static_file_absolute_url
 
 from . import __title__
 from .app_settings import DISCORDNOTIFY_DISCORDPROXY_PORT, DISCORDNOTIFY_MARK_AS_VIEWED
-
-logger = LoggerAddTag(get_extension_logger(__name__), __title__)
 
 # embed colors
 COLOR_INFO = 0x5BC0DE
@@ -27,6 +23,7 @@ COLOR_MAP = {
 # limits
 MAX_LENGTH_TITLE = 256
 MAX_LENGTH_DESCRIPTION = 2048
+DISCORD_PROXY_TIMEOUT = 300  # in seconds
 
 
 def forward_notification_to_discord(
@@ -37,9 +34,22 @@ def forward_notification_to_discord(
     level: str,
     timestamp: str,
 ):
-    logger.info(
-        "Forwarding notification %d to Discord user %s", notification_id, discord_uid
+    embed = _build_embed(
+        notification_id=notification_id,
+        title=title,
+        message=message,
+        level=level,
+        timestamp=timestamp,
     )
+    target = f"localhost:{DISCORDNOTIFY_DISCORDPROXY_PORT}"
+    client = DiscordClient(target=target, timeout=DISCORD_PROXY_TIMEOUT)
+    client.create_direct_message(user_id=discord_uid, embed=embed)
+    _mark_as_viewed(notification_id)
+
+
+def _build_embed(
+    notification_id: int, title: str, message: str, level: str, timestamp: str
+) -> Embed:
     description = message.strip()
     if len(description) > MAX_LENGTH_DESCRIPTION:
         description = description[: (MAX_LENGTH_DESCRIPTION - 6)] + " [...]"
@@ -51,7 +61,7 @@ def forward_notification_to_discord(
         text=__title__,
         icon_url=static_file_absolute_url("discordnotify/discordnotify_logo.png"),
     )
-    embed = Embed(
+    return Embed(
         author=author,
         title=title.strip()[:MAX_LENGTH_TITLE],
         url=reverse_absolute("notifications:view", args=[notification_id]),
@@ -60,10 +70,6 @@ def forward_notification_to_discord(
         timestamp=timestamp,
         footer=footer,
     )
-    target = f"localhost:{DISCORDNOTIFY_DISCORDPROXY_PORT}"
-    client = DiscordClient(target=target, timeout=30)
-    client.create_direct_message(user_id=discord_uid, embed=embed)
-    _mark_as_viewed(notification_id)
 
 
 def _mark_as_viewed(notification_id):
@@ -72,5 +78,4 @@ def _mark_as_viewed(notification_id):
             notif = Notification.objects.get(id=notification_id)
         except Notification.DoesNotExist:
             return
-        else:
-            notif.mark_viewed()
+        notif.mark_viewed()

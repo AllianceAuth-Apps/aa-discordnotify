@@ -1,4 +1,7 @@
+import random
+
 from celery import shared_task
+from discordproxy.exceptions import DiscordProxyTimeoutError
 
 from allianceauth.services.hooks import get_extension_logger
 from app_utils.logging import LoggerAddTag
@@ -9,8 +12,9 @@ from .core import forward_notification_to_discord
 logger = LoggerAddTag(get_extension_logger(__name__), __title__)
 
 
-@shared_task
+@shared_task(bind=True)
 def task_forward_notification_to_discord(
+    self,
     notification_id: int,
     discord_uid: int,
     title: str,
@@ -18,12 +22,23 @@ def task_forward_notification_to_discord(
     level: str,
     timestamp: str,
 ):
-    logger.info("Started task to forward notification %d to Discord", notification_id)
-    forward_notification_to_discord(
-        notification_id=notification_id,
-        discord_uid=discord_uid,
-        title=title,
-        message=message,
-        level=level,
-        timestamp=timestamp,
-    )
+    try:
+        forward_notification_to_discord(
+            notification_id=notification_id,
+            discord_uid=discord_uid,
+            title=title,
+            message=message,
+            level=level,
+            timestamp=timestamp,
+        )
+    except DiscordProxyTimeoutError as ex:
+        countdown = 30 + int(random.uniform(0, 5)) * 60
+        logger.warning(
+            "Timeout exceeded when trying to send notification %d to Discord. "
+            "Trying again in %d seconds.",
+            notification_id,
+            countdown,
+        )
+        raise self.retry(countdown=countdown) from ex
+    else:
+        logger.info("Forwarded notification %d to Discord", notification_id)

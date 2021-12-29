@@ -7,11 +7,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased] - yyyy-mm-dd
 
+## [1.0.2] - 2021-12-29
+
 ### Changed
 
 - Now shows app logo and name in footer
 - Update CI for AA 2.9+ / Django 3.2
 - Replace native gRPC client with DiscordClient
+- Now retries notification tasks if they reach timeout
 
 ## [1.0.1] - 2021-05-24
 
