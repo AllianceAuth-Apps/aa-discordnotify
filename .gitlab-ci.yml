@@ -24,14 +24,17 @@ pre-commit:
 
 .test-py37:
   stage: test
+  needs: []
   image: python:3.7-buster
 
 .test-py38:
   stage: test
+  needs: []
   image: python:3.8-buster
 
 .test-py39:
   stage: test
+  needs: []
   image: python:3.9-buster
 
 test-37-django32:
@@ -54,13 +57,13 @@ test-39-django32:
 
 deploy-pypi:
   stage: deploy
-  image: python:3.7-buster
+  image: python:3.8-buster
 
   before_script:
     - pip install twine
 
   script:
-    - python setup.py sdist
+    - python setup.py sdist bdist_wheel
     - twine upload dist/*
 
   only:

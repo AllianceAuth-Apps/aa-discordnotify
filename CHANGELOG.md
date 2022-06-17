@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased] - yyyy-mm-dd
 
+## [1.1.1] - 2022-06-17
+
+### Changed
+
+- Add PyPI wheel
+
 ## [1.1.0] - 2021-12-29
 
 ### Changed
