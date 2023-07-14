@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Updated pre-commit
 - Log message about missing Discord user promoted to warning
+- Dropped support for Python 3.7
+- Migrated to AA 3 and dropped support for AA 2
 
 ## [1.1.1] - 2022-06-17
 
