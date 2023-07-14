@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Log message about missing Discord user promoted to warning
 - Dropped support for Python 3.7
 - Migrated to AA 3 and dropped support for AA 2
+- Migrated build process to PEP 621
 
 ## [1.1.1] - 2022-06-17
 
