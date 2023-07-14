@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased] - yyyy-mm-dd
 
+## [1.2.0] - 2023-07-14
+
+### Changed
+
+- Updated pre-commit
+- Log message about missing Discord user promoted to warning
+
 ## [1.1.1] - 2022-06-17
 
 ### Changed

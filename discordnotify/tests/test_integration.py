@@ -2,9 +2,6 @@ from unittest.mock import patch
 
 import grpc
 from celery.exceptions import Retry
-from discordnotify import views
-from discordnotify.signals import forward_new_notifications
-from discordnotify.tasks import task_forward_notification_to_discord
 from discordproxy.exceptions import DiscordProxyException, DiscordProxyTimeoutError
 
 from django.contrib.auth.models import User
@@ -16,6 +13,10 @@ from allianceauth.notifications import notify
 from allianceauth.notifications.models import Notification
 from allianceauth.services.modules.discord.models import DiscordUser
 from app_utils.testing import create_fake_user
+
+from discordnotify import views
+from discordnotify.signals import forward_new_notifications
+from discordnotify.tasks import task_forward_notification_to_discord
 
 CORE_PATH = "discordnotify.core"
 SIGNALS_PATH = "discordnotify.signals"
