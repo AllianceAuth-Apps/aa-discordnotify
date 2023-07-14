@@ -23,13 +23,14 @@ def forward_new_notifications(instance, created, **kwargs):
             try:
                 discord_uid = instance.user.discord.uid
             except (AttributeError, ObjectDoesNotExist):
-                logger.info(
-                    "Can not forward notification to user %s, because he has no Discord account",
+                logger.warning(
+                    "Can not forward notification to user %s, "
+                    "because he has no Discord account",
                     instance.user,
                 )
                 return
-            # we are passing through the instance attributes, because it is not garanteed
-            # that the object has already been saved
+            # we are passing through the instance attributes,
+            # because it is not guaranteed that the object has already been saved
             task_forward_notification_to_discord.delay(
                 notification_id=instance.id,
                 discord_uid=discord_uid,
