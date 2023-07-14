@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Dropped support for Python 3.7
 - Migrated to AA 3 and dropped support for AA 2
 - Migrated build process to PEP 621
+- Added support for Python 3.10
+- Added support for Python 3.11
 
 ## [1.1.1] - 2022-06-17
 
