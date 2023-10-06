@@ -176,7 +176,7 @@ class TestIntegration(TestCase):
 
 class TestViews(TestCase):
     @patch(VIEWS_PATH + ".notify", wraps=notify)
-    @patch(VIEWS_PATH + ".messages_plus")
+    @patch(VIEWS_PATH + ".messages")
     def test_should_create_notification_and_send_message(
         self, spy_messages_plus, spy_notify
     ):
