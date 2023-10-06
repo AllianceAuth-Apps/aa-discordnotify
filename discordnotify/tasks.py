@@ -1,3 +1,5 @@
+"""Tasks for Discord Notify."""
+
 import random
 
 from celery import shared_task
@@ -22,6 +24,7 @@ def task_forward_notification_to_discord(
     level: str,
     timestamp: str,
 ):
+    """Forward a notification to discord as task."""
     try:
         forward_notification_to_discord(
             notification_id=notification_id,
@@ -40,5 +43,5 @@ def task_forward_notification_to_discord(
             countdown,
         )
         raise self.retry(countdown=countdown) from ex
-    else:
-        logger.info("Forwarded notification %d to Discord", notification_id)
+
+    logger.info("Forwarded notification %d to Discord", notification_id)

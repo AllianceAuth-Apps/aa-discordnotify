@@ -1,3 +1,5 @@
+"""Routes for Discord Notify."""
+
 from django.urls import path
 
 from . import views

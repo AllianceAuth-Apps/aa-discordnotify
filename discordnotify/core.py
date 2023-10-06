@@ -1,3 +1,5 @@
+"""Core logic for Discord Notify."""
+
 from discordproxy.client import DiscordClient
 from discordproxy.discord_api_pb2 import Embed
 
@@ -34,6 +36,7 @@ def forward_notification_to_discord(
     level: str,
     timestamp: str,
 ):
+    """Forward a new notification to Discord."""
     embed = _build_embed(
         notification_id=notification_id,
         title=title,
