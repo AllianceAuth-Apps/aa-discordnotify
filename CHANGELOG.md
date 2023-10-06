@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased] - yyyy-mm-dd
 
+## [1.2.1] - 2023-10-06
+
+### Changed
+
+- Added pylint checks
+- Refactoring
+
+### Fixed
+
+- Wrong messages / messages_plus import
+
 ## [1.2.0] - 2023-07-14
 
 ### Added
