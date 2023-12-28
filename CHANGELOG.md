@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Changed
 
-- `DISCORDNOTIFY_MARK_AS_VIEWED` is now set to `True` as default
+- `DISCORDNOTIFY_MARK_AS_VIEWED` is now set to `True` by default
+- Added support for AA4
 
 ## [1.2.1] - 2023-10-06
 
