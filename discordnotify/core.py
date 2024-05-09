@@ -7,7 +7,11 @@ from allianceauth.notifications.models import Notification
 from app_utils.urls import reverse_absolute, static_file_absolute_url
 
 from . import __title__
-from .app_settings import DISCORDNOTIFY_DISCORDPROXY_PORT, DISCORDNOTIFY_DISCORDPROXY_HOST, DISCORDNOTIFY_MARK_AS_VIEWED
+from .app_settings import (
+    DISCORDNOTIFY_DISCORDPROXY_HOST,
+    DISCORDNOTIFY_DISCORDPROXY_PORT,
+    DISCORDNOTIFY_MARK_AS_VIEWED,
+)
 
 # embed colors
 COLOR_INFO = 0x5BC0DE
