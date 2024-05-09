@@ -7,6 +7,12 @@ DISCORDNOTIFY_DISCORDPROXY_PORT = getattr(
 )
 """Port used to communicate with Discord Proxy."""
 
+DISCORDNOTIFY_DISCORDPROXY_HOST = getattr(
+    settings, "DISCORDNOTIFY_DISCORDPROXY_HOST", "localhost"
+)
+"""Host used to communicate with Discord Proxy."""
+
+
 DISCORDNOTIFY_SUPERUSER_ONLY = getattr(settings, "DISCORDNOTIFY_SUPERUSER_ONLY", False)
 """When set to True, only superusers will be get their notifications forwarded."""
 
