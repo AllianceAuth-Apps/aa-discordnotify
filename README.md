@@ -83,7 +83,7 @@ Note that all settings are optional and the app will use the documented default 
 Name | Description | Default
 -- | -- | --
 `DISCORDNOTIFY_ENABLED`| Set this to False to disable this app temporarily | `True`
-`DISCORDNOTIFY_DISCORDPROXY_PORT`| Port used to communicate with Discord Proxy. | `50051`
-`DISCORDNOTIFY_DISCORDPROXY_HOST`| Hostname used to communicate with Discord Proxy. | `localhost`
+`DISCORDPROXY_PORT`| Port used to communicate with Discord Proxy. | `50051`
+`DISCORDPROXY_HOST`| Hostname used to communicate with Discord Proxy. | `localhost`
 `DISCORDNOTIFY_MARK_AS_VIEWED`| When enabled will mark all notifications as viewed that have been successfully submitted to Discord | `False`
 `DISCORDNOTIFY_SUPERUSER_ONLY`| When enabled only superusers will be get their notifications forwarded. | `False`
