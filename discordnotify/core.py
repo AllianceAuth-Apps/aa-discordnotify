@@ -1,5 +1,7 @@
 """Core logic for Discord Notify."""
 
+from typing import Any
+
 from discordproxy.client import DiscordClient
 from discordproxy.discord_api_pb2 import Embed
 
@@ -7,7 +9,11 @@ from allianceauth.notifications.models import Notification
 from app_utils.urls import reverse_absolute, static_file_absolute_url
 
 from . import __title__
-from .app_settings import DISCORDNOTIFY_DISCORDPROXY_PORT, DISCORDNOTIFY_MARK_AS_VIEWED
+from .app_settings import (
+    DISCORDNOTIFY_MARK_AS_VIEWED,
+    DISCORDPROXY_HOST,
+    DISCORDPROXY_PORT,
+)
 
 # embed colors
 COLOR_INFO = 0x5BC0DE
@@ -44,7 +50,7 @@ def forward_notification_to_discord(
         level=level,
         timestamp=timestamp,
     )
-    target = f"localhost:{DISCORDNOTIFY_DISCORDPROXY_PORT}"
+    target = f"{DISCORDPROXY_HOST}:{DISCORDPROXY_PORT}"
     client = DiscordClient(target=target, timeout=DISCORD_PROXY_TIMEOUT)
     client.create_direct_message(user_id=discord_uid, embed=embed)
     _mark_as_viewed(notification_id)
@@ -52,7 +58,7 @@ def forward_notification_to_discord(
 
 def _build_embed(
     notification_id: int, title: str, message: str, level: str, timestamp: str
-) -> Embed:
+) -> Any:
     description = message.strip()
     if len(description) > MAX_LENGTH_DESCRIPTION:
         description = description[: (MAX_LENGTH_DESCRIPTION - 6)] + " [...]"

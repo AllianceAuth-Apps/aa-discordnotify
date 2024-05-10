@@ -2,10 +2,11 @@
 
 from django.conf import settings
 
-DISCORDNOTIFY_DISCORDPROXY_PORT = getattr(
-    settings, "DISCORDNOTIFY_DISCORDPROXY_PORT", 50051
-)
+DISCORDPROXY_PORT = getattr(settings, "DISCORDPROXY_PORT", 50051)
 """Port used to communicate with Discord Proxy."""
+
+DISCORDPROXY_HOST = getattr(settings, "DISCORDPROXY_HOST", "localhost")
+"""Host used to communicate with Discord Proxy."""
 
 DISCORDNOTIFY_SUPERUSER_ONLY = getattr(settings, "DISCORDNOTIFY_SUPERUSER_ONLY", False)
 """When set to True, only superusers will be get their notifications forwarded."""
