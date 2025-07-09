@@ -66,4 +66,4 @@ good-names = ["i", "j", "k", "x", "y", "z", "ex", "id"]
 max-line-length = 120
 
 [tool.pylint.'MESSAGES CONTROL']
-disable = ["too-many-arguments"]
+disable = ["too-many-arguments", "too-many-positional-arguments"]

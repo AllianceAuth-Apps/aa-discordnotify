@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased] - yyyy-mm-dd
 
+## [2.0.1] - 2025-07-09
+
+### Fixed
+
+- Invalid static path to AA icon (#5)
+
 ## [2.0.0] - 2024-05-10
 
 ### Added
