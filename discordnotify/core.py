@@ -64,7 +64,7 @@ def _build_embed(
         description = description[: (MAX_LENGTH_DESCRIPTION - 6)] + " [...]"
     author = Embed.Author(
         name="Alliance Auth Notification",
-        icon_url=static_file_absolute_url("icons/apple-touch-icon.png"),
+        icon_url=static_file_absolute_url("allianceauth/icons/apple-touch-icon.png"),
     )
     footer = Embed.Footer(
         text=__title__,
