@@ -3,7 +3,7 @@
 from typing import Any
 
 from discordproxy.client import DiscordClient
-from discordproxy.discord_api_pb2 import Embed
+from discordproxy.discord_api_pb2 import Embed  # pylint: disable=E0611
 
 from allianceauth.notifications.models import Notification
 from app_utils.urls import reverse_absolute, static_file_absolute_url

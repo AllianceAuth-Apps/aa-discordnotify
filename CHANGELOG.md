@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased] - yyyy-mm-dd
 
+## [3.0.0] - 2025-08-29
+
+### Update notes
+
+This release requires Alliance Auth 4.0 or greater.
+
+### Changed
+
+- BREAKING CHANGE: Support dropped for AA3
+
 ## [2.0.1] - 2025-07-09
 
 ### Fixed
