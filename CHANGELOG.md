@@ -16,6 +16,8 @@ This release requires Alliance Auth 4.0 or greater.
 ### Changed
 
 - BREAKING CHANGE: Support dropped for AA3
+- BREAKING CHANGE: Support dropped for Python 3.8
+- Added support for Python 3.12
 
 ## [2.0.1] - 2025-07-09
 
