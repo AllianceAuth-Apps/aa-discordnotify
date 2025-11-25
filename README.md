@@ -56,6 +56,7 @@ pip install aa-discordnotify
 Configure your Auth settings (`local.py`) as follows:
 
 - Add `"discordnotify"` to `INSTALLED_APPS`
+- For Docker installations: `DISCORDPROXY_HOST` must be set to your discord proxy container name e.g `allianceauth_discordproxy`.
 - Optional: Add additional settings if you want to change any defaults. See [Settings](#settings) for the full list.
 
 ### Step 4 - Finalize App installation
