@@ -1,7 +1,6 @@
 from unittest.mock import patch
 
 import grpc
-from celery.exceptions import Retry
 from discordproxy.exceptions import DiscordProxyException, DiscordProxyTimeoutError
 
 from django.contrib.auth.models import User
@@ -194,6 +193,8 @@ class TestViews(TestCase):
         self.assertTrue(spy_messages_plus.success.called)
 
 
+@patch("celery.app.task.Context.called_directly", False)  # make retry work with eager
+@override_settings(CELERY_ALWAYS_EAGER=True)
 @patch(TASKS_PATH + ".logger", spec=True)
 @patch(TASKS_PATH + ".forward_notification_to_discord", spec=True)
 class TestTasks(TestCase):
@@ -201,7 +202,7 @@ class TestTasks(TestCase):
         self, mock_forward_notification_to_discord, mock_logger
     ):
         # when
-        task_forward_notification_to_discord(
+        task_forward_notification_to_discord.delay(
             notification_id=1,
             discord_uid=2,
             title="title",
@@ -209,8 +210,9 @@ class TestTasks(TestCase):
             level="INFO",
             timestamp="abc",
         )
+
         # then
-        self.assertTrue(mock_forward_notification_to_discord.called)
+        self.assertTrue(mock_forward_notification_to_discord.call_count, 1)
         self.assertTrue(mock_logger.info.called)
 
     def test_should_retry_when_timeout_reached(
@@ -220,16 +222,18 @@ class TestTasks(TestCase):
         timeout_exception = DiscordProxyTimeoutError(
             status=grpc.StatusCode.DEADLINE_EXCEEDED, details="Timeout"
         )
-        mock_forward_notification_to_discord.side_effect = timeout_exception
+        mock_forward_notification_to_discord.side_effect = [timeout_exception, None]
+
         # when
-        with self.assertRaises(Retry):
-            task_forward_notification_to_discord(
-                notification_id=1,
-                discord_uid=2,
-                title="title",
-                message="message",
-                level="INFO",
-                timestamp="abc",
-            )
-        self.assertTrue(mock_forward_notification_to_discord.called)
+        task_forward_notification_to_discord.delay(
+            notification_id=1,
+            discord_uid=2,
+            title="title",
+            message="message",
+            level="INFO",
+            timestamp="abc",
+        )
+
+        # then
+        self.assertTrue(mock_forward_notification_to_discord.call_count, 2)
         self.assertTrue(mock_logger.warning.called)
