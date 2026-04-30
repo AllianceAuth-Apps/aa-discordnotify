@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased] - yyyy-mm-dd
 
+## [4.0.0a1] - 2026-04-30
+
+### Changed
+
+- BREAKING CHANGE: Dropped support for Python 3.8
+- BREAKING CHANGE: Dropped support for Python 3.9
+- Added support for AA5
+
 ## [3.0.0] - 2025-08-29
 
 ### Update notes
