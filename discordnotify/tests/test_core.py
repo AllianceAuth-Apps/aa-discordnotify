@@ -18,8 +18,9 @@ class TestForwardNotificationToDiscord(TestCase):
         ]
         for host, port, expected in cases:
             with self.subTest(f"{host}, {port} = {expected}"):
-                with patch(MODULE + ".DISCORDPROXY_HOST", host), patch(
-                    MODULE + ".DISCORDPROXY_PORT", port
+                with (
+                    patch(MODULE + ".DISCORDPROXY_HOST", host),
+                    patch(MODULE + ".DISCORDPROXY_PORT", port),
                 ):
                     forward_notification_to_discord(
                         notification_id=1,
