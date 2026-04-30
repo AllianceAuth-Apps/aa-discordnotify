@@ -34,7 +34,7 @@ def task_forward_notification_to_discord(
             level=level,
             timestamp=timestamp,
         )
-    except DiscordProxyTimeoutError as ex:
+    except DiscordProxyTimeoutError as exc:
         countdown = 30 + int(random.uniform(0, 5)) * 60
         logger.warning(
             "Timeout exceeded when trying to send notification %d to Discord. "
@@ -42,6 +42,6 @@ def task_forward_notification_to_discord(
             notification_id,
             countdown,
         )
-        raise self.retry(countdown=countdown) from ex
+        raise self.retry(countdown=countdown, exc=exc)
 
     logger.info("Forwarded notification %d to Discord", notification_id)

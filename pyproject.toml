@@ -13,12 +13,11 @@ classifiers = [
     "Environment :: Web Environment",
     "Framework :: Django",
     "Framework :: Django :: 4.2",
+    "Framework :: Django :: 5.2",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -26,10 +25,12 @@ classifiers = [
     "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
 ]
 dependencies = [
-    "allianceauth-app-utils>=1.19",
-    "allianceauth>=4,<5",
+    "allianceauth-app-utils>=1.31.0a1",
+    "allianceauth>=4,<6",
     "discordproxy>=1.4.0",
 ]
+[project.optional-dependencies]
+test = ["coverage"]
 
 [project.urls]
 Homepage = "https://gitlab.com/ErikKalkoken/aa-discordnotify"
@@ -39,7 +40,6 @@ Tracker = "https://gitlab.com/ErikKalkoken/aa-discordnotify/-/issues"
 
 [tool.flit.module]
 name = "discordnotify"
-
 
 [tool.isort]
 profile = "black"
