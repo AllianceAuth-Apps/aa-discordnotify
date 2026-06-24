@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased] - yyyy-mm-dd
 
+## [4.0.0] - 2026-06-24
+
+### Changed
+
+- BREAKING CHANGE: Dropped support for Python 3.8
+- BREAKING CHANGE: Dropped support for Python 3.9
+- Added support for AA5
+
+### Fixed
+
+- installation requires py-cord with voice support (discordproxy/#6)
+
 ## [4.0.0a1] - 2026-04-30
 
 ### Changed
