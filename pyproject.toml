@@ -33,10 +33,7 @@ dependencies = [
 test = ["coverage"]
 
 [project.urls]
-Homepage = "https://gitlab.com/ErikKalkoken/aa-discordnotify"
-Source = "https://gitlab.com/ErikKalkoken/aa-discordnotify"
-Changelog = "https://gitlab.com/ErikKalkoken/aa-discordnotify/-/blob/master/CHANGELOG.md"
-Tracker = "https://gitlab.com/ErikKalkoken/aa-discordnotify/-/issues"
+Homepage = "https://github.com/AllianceAuth-Apps/aa-discordnotify"
 
 [tool.flit.module]
 name = "discordnotify"

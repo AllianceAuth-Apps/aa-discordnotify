@@ -5,8 +5,8 @@ Forward Alliance Auth notifications to users on Discord
 [![release](https://img.shields.io/pypi/v/aa-discordnotify?label=release)](https://pypi.org/project/aa-discordnotify/)
 [![python](https://img.shields.io/pypi/pyversions/aa-discordnotify)](https://pypi.org/project/aa-discordnotify/)
 [![django](https://img.shields.io/pypi/djversions/aa-discordnotify?label=django)](https://pypi.org/project/aa-discordnotify/)
-[![pipeline](https://gitlab.com/ErikKalkoken/aa-discordnotify/badges/master/pipeline.svg)](https://gitlab.com/ErikKalkoken/aa-discordnotify/-/pipelines)
-[![codecov](https://codecov.io/gl/ErikKalkoken/aa-discordnotify/branch/master/graph/badge.svg?token=AU1U2LQSUS)](https://codecov.io/gl/ErikKalkoken/aa-discordnotify)
+[![CI/CD Pipeline](https://github.com/AllianceAuth-Apps/aa-discordnotify/actions/workflows/ci-cd.yaml/badge.svg)](https://github.com/AllianceAuth-Apps/aa-discordnotify/actions/workflows/ci-cd.yaml)
+[![codecov](https://codecov.io/github/AllianceAuth-Apps/aa-discordnotify/graph/badge.svg?token=Uyj2j2o0vJ)](https://codecov.io/github/AllianceAuth-Apps/aa-discordnotify)
 [![license](https://img.shields.io/badge/license-MIT-green)](https://gitlab.com/ErikKalkoken/aa-discordnotify/-/blob/master/LICENSE)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
@@ -83,8 +83,8 @@ Note that all settings are optional and the app will use the documented default 
 
 Name | Description | Default
 -- | -- | --
-`DISCORDNOTIFY_ENABLED`| Set this to False to disable this app temporarily | `True`
-`DISCORDPROXY_PORT`| Port used to communicate with Discord Proxy. | `50051`
-`DISCORDPROXY_HOST`| Hostname used to communicate with Discord Proxy. | `localhost`
-`DISCORDNOTIFY_MARK_AS_VIEWED`| When enabled will mark all notifications as viewed that have been successfully submitted to Discord | `False`
-`DISCORDNOTIFY_SUPERUSER_ONLY`| When enabled only superusers will be get their notifications forwarded. | `False`
+`DISCORDNOTIFY_ENABLED` | Set this to False to disable this app temporarily | `True`
+`DISCORDPROXY_PORT` | Port used to communicate with Discord Proxy. | `50051`
+`DISCORDPROXY_HOST` | Hostname used to communicate with Discord Proxy. | `localhost`
+`DISCORDNOTIFY_MARK_AS_VIEWED` | When enabled will mark all notifications as viewed that have been successfully submitted to Discord | `False`
+`DISCORDNOTIFY_SUPERUSER_ONLY` | When enabled only superusers will be get their notifications forwarded. | `False`
