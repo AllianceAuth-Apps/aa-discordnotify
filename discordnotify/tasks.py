@@ -15,7 +15,7 @@ logger = LoggerAddTag(get_extension_logger(__name__), __title__)
 
 
 @shared_task(bind=True)
-def task_forward_notification_to_discord(
+def task_forward_notification_to_discord(  # noqa: PLR0917
     self,
     notification_id: int,
     discord_uid: int,
@@ -35,13 +35,13 @@ def task_forward_notification_to_discord(
             timestamp=timestamp,
         )
     except DiscordProxyTimeoutError as exc:
-        countdown = 30 + int(random.uniform(0, 5)) * 60
+        countdown = 30 + int(random.uniform(0, 5)) * 60  # noqa: S311
         logger.warning(
             "Timeout exceeded when trying to send notification %d to Discord. "
             "Trying again in %d seconds.",
             notification_id,
             countdown,
         )
-        raise self.retry(countdown=countdown, exc=exc)
+        raise self.retry(countdown=countdown, exc=exc) from exc
 
     logger.info("Forwarded notification %d to Discord", notification_id)

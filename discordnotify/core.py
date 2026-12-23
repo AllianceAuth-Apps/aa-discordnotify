@@ -3,7 +3,7 @@
 from typing import Any
 
 from discordproxy.client import DiscordClient
-from discordproxy.discord_api_pb2 import Embed  # pylint: disable=E0611
+from discordproxy.discord_api_pb2 import Embed
 
 from allianceauth.notifications.models import Notification
 from app_utils.urls import reverse_absolute, static_file_absolute_url
@@ -34,7 +34,7 @@ MAX_LENGTH_DESCRIPTION = 2048
 DISCORD_PROXY_TIMEOUT = 300  # in seconds
 
 
-def forward_notification_to_discord(
+def forward_notification_to_discord(  # noqa: PLR0917
     notification_id: int,
     discord_uid: int,
     title: str,
@@ -75,7 +75,7 @@ def _build_embed(
         title=title.strip()[:MAX_LENGTH_TITLE],
         url=reverse_absolute("notifications:view", args=[notification_id]),
         description=description,
-        color=COLOR_MAP.get(level, None),
+        color=COLOR_MAP.get(level),
         timestamp=timestamp,
         footer=footer,
     )
