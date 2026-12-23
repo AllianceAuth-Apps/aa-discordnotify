@@ -44,7 +44,7 @@ def task_forward_notification_to_discord(  # noqa: PLR0917
         }:
             raise
 
-        countdown = 30 + int(random.uniform(0, 5)) * 60  # noqa: S311
+        countdown = 30 + int(random.uniform(0, 5) * 60)  # noqa: S311
         logger.warning(
             "Could not send notification %d to Discord: %s. "
             "Trying again in %d seconds.",

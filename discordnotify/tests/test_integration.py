@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 import grpc
+from celery.exceptions import Retry
 from discordproxy.exceptions import (
     DiscordProxyException,
     DiscordProxyGrpcError,
@@ -287,3 +288,29 @@ class TestTasks(TestCase):
         self.assertEqual(mock_forward_notification_to_discord.call_count, 1)
         self.assertTrue(result.failed())
         self.assertFalse(mock_logger.warning.called)
+
+    @patch(TASKS_PATH + ".random.uniform", return_value=2.5)
+    def test_should_spread_retries_evenly(
+        self, mock_uniform, mock_forward_notification_to_discord, mock_logger
+    ):
+        # given
+        mock_forward_notification_to_discord.side_effect = DiscordProxyTimeoutError(
+            status=grpc.StatusCode.DEADLINE_EXCEEDED, details="Timeout"
+        )
+
+        # when
+        with patch.object(
+            task_forward_notification_to_discord, "retry", side_effect=Retry
+        ) as mock_retry:
+            task_forward_notification_to_discord.delay(
+                notification_id=1,
+                discord_uid=2,
+                title="title",
+                message="message",
+                level="INFO",
+                timestamp="abc",
+            )
+
+        # then
+        _, kwargs = mock_retry.call_args
+        self.assertEqual(kwargs["countdown"], 180)
