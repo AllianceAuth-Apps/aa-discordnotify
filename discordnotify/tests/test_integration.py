@@ -1,7 +1,13 @@
 from unittest.mock import patch
 
 import grpc
-from discordproxy.exceptions import DiscordProxyException, DiscordProxyTimeoutError
+from celery.exceptions import Retry
+from discordproxy.exceptions import (
+    DiscordProxyException,
+    DiscordProxyGrpcError,
+    DiscordProxyHttpError,
+    DiscordProxyTimeoutError,
+)
 
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
@@ -51,11 +57,25 @@ class TestIntegration(TestCase):
         # given
         DiscordUser.objects.create(user=self.user, uid=123)
         # when
-        notify(self.user, title="title", message="x" * 3000)
+        notify(self.user, title="title", message="x" * 5000)
         # then
         self.assertTrue(mock_create_direct_message.called)
         _, kwargs = mock_create_direct_message.call_args
-        self.assertEqual(len(kwargs["embed"].description), 2048)
+        self.assertEqual(len(kwargs["embed"].description), 4096)
+
+    @patch(SIGNALS_PATH + ".DISCORDNOTIFY_ENABLED", True)
+    @patch(SIGNALS_PATH + ".DISCORDNOTIFY_SUPERUSER_ONLY", False)
+    def test_should_not_cut_messages_within_discord_limit(
+        self, mock_create_direct_message
+    ):
+        # given
+        DiscordUser.objects.create(user=self.user, uid=123)
+        message = "x" * 4096
+        # when
+        notify(self.user, title="title", message=message)
+        # then
+        _, kwargs = mock_create_direct_message.call_args
+        self.assertEqual(kwargs["embed"].description, message)
 
     @patch(SIGNALS_PATH + ".DISCORDNOTIFY_SUPERUSER_ONLY", False)
     def test_should_not_forward_when_app_is_disabled(self, mock_create_direct_message):
@@ -157,7 +177,7 @@ class TestIntegration(TestCase):
         obj.refresh_from_db()
         self.assertFalse(obj.viewed)
 
-    @patch(CORE_PATH + ".DISCORDNOTIFY_MARK_AS_VIEWED", False)
+    @patch(CORE_PATH + ".DISCORDNOTIFY_MARK_AS_VIEWED", True)
     @patch(SIGNALS_PATH + ".DISCORDNOTIFY_ENABLED", True)
     @patch(SIGNALS_PATH + ".DISCORDNOTIFY_SUPERUSER_ONLY", False)
     def test_should_not_mark_notification_as_viewed_when_failed(
@@ -212,7 +232,7 @@ class TestTasks(TestCase):
         )
 
         # then
-        self.assertTrue(mock_forward_notification_to_discord.call_count, 1)
+        self.assertEqual(mock_forward_notification_to_discord.call_count, 1)
         self.assertTrue(mock_logger.info.called)
 
     def test_should_retry_when_timeout_reached(
@@ -235,5 +255,123 @@ class TestTasks(TestCase):
         )
 
         # then
-        self.assertTrue(mock_forward_notification_to_discord.call_count, 2)
+        self.assertEqual(mock_forward_notification_to_discord.call_count, 2)
         self.assertTrue(mock_logger.warning.called)
+
+    def test_should_retry_when_discord_proxy_is_unavailable(
+        self, mock_forward_notification_to_discord, mock_logger
+    ):
+        # given
+        unavailable_exception = DiscordProxyGrpcError(
+            status=grpc.StatusCode.UNAVAILABLE, details="Connection refused"
+        )
+        mock_forward_notification_to_discord.side_effect = [unavailable_exception, None]
+
+        # when
+        task_forward_notification_to_discord.delay(
+            notification_id=1,
+            discord_uid=2,
+            title="title",
+            message="message",
+            level="INFO",
+            timestamp="abc",
+        )
+
+        # then
+        self.assertEqual(mock_forward_notification_to_discord.call_count, 2)
+        self.assertTrue(mock_logger.warning.called)
+
+    def test_should_not_retry_on_other_grpc_errors(
+        self, mock_forward_notification_to_discord, mock_logger
+    ):
+        # given
+        mock_forward_notification_to_discord.side_effect = DiscordProxyGrpcError(
+            status=grpc.StatusCode.INTERNAL, details="Internal error"
+        )
+
+        # when
+        result = task_forward_notification_to_discord.delay(
+            notification_id=1,
+            discord_uid=2,
+            title="title",
+            message="message",
+            level="INFO",
+            timestamp="abc",
+        )
+
+        # then
+        self.assertEqual(mock_forward_notification_to_discord.call_count, 1)
+        self.assertTrue(result.failed())
+        self.assertFalse(mock_logger.warning.called)
+
+    @patch(TASKS_PATH + ".random.uniform", return_value=2.5)
+    def test_should_spread_retries_evenly(
+        self, mock_uniform, mock_forward_notification_to_discord, mock_logger
+    ):
+        # given
+        mock_forward_notification_to_discord.side_effect = DiscordProxyTimeoutError(
+            status=grpc.StatusCode.DEADLINE_EXCEEDED, details="Timeout"
+        )
+
+        # when
+        with patch.object(
+            task_forward_notification_to_discord, "retry", side_effect=Retry
+        ) as mock_retry:
+            task_forward_notification_to_discord.delay(
+                notification_id=1,
+                discord_uid=2,
+                title="title",
+                message="message",
+                level="INFO",
+                timestamp="abc",
+            )
+
+        # then
+        _, kwargs = mock_retry.call_args
+        self.assertEqual(kwargs["countdown"], 180)
+
+    def test_should_log_warning_when_discord_rejects_message(
+        self, mock_forward_notification_to_discord, mock_logger
+    ):
+        # given
+        mock_forward_notification_to_discord.side_effect = DiscordProxyHttpError(
+            status=403, code=50007, text="Cannot send messages to this user"
+        )
+
+        # when
+        result = task_forward_notification_to_discord.delay(
+            notification_id=1,
+            discord_uid=2,
+            title="title",
+            message="message",
+            level="INFO",
+            timestamp="abc",
+        )
+
+        # then
+        self.assertEqual(mock_forward_notification_to_discord.call_count, 1)
+        self.assertTrue(result.successful())
+        self.assertTrue(mock_logger.warning.called)
+        self.assertFalse(mock_logger.info.called)
+
+    def test_should_fail_on_other_http_errors(
+        self, mock_forward_notification_to_discord, mock_logger
+    ):
+        # given
+        mock_forward_notification_to_discord.side_effect = DiscordProxyHttpError(
+            status=500, code=0, text="Internal server error"
+        )
+
+        # when
+        result = task_forward_notification_to_discord.delay(
+            notification_id=1,
+            discord_uid=2,
+            title="title",
+            message="message",
+            level="INFO",
+            timestamp="abc",
+        )
+
+        # then
+        self.assertEqual(mock_forward_notification_to_discord.call_count, 1)
+        self.assertTrue(result.failed())
