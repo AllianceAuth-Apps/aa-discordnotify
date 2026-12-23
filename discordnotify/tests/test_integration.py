@@ -57,11 +57,25 @@ class TestIntegration(TestCase):
         # given
         DiscordUser.objects.create(user=self.user, uid=123)
         # when
-        notify(self.user, title="title", message="x" * 3000)
+        notify(self.user, title="title", message="x" * 5000)
         # then
         self.assertTrue(mock_create_direct_message.called)
         _, kwargs = mock_create_direct_message.call_args
-        self.assertEqual(len(kwargs["embed"].description), 2048)
+        self.assertEqual(len(kwargs["embed"].description), 4096)
+
+    @patch(SIGNALS_PATH + ".DISCORDNOTIFY_ENABLED", True)
+    @patch(SIGNALS_PATH + ".DISCORDNOTIFY_SUPERUSER_ONLY", False)
+    def test_should_not_cut_messages_within_discord_limit(
+        self, mock_create_direct_message
+    ):
+        # given
+        DiscordUser.objects.create(user=self.user, uid=123)
+        message = "x" * 4096
+        # when
+        notify(self.user, title="title", message=message)
+        # then
+        _, kwargs = mock_create_direct_message.call_args
+        self.assertEqual(kwargs["embed"].description, message)
 
     @patch(SIGNALS_PATH + ".DISCORDNOTIFY_SUPERUSER_ONLY", False)
     def test_should_not_forward_when_app_is_disabled(self, mock_create_direct_message):
