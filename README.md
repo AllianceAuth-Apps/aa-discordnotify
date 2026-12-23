@@ -1,47 +1,47 @@
-# Discord Notify
+<div align="center">
 
-Forward Alliance Auth notifications to users on Discord
+<h1>Discord Notify</h1>
 
 [![release](https://img.shields.io/pypi/v/aa-discordnotify?label=release)](https://pypi.org/project/aa-discordnotify/)
 [![python](https://img.shields.io/pypi/pyversions/aa-discordnotify)](https://pypi.org/project/aa-discordnotify/)
-[![django](https://img.shields.io/pypi/djversions/aa-discordnotify?label=django)](https://pypi.org/project/aa-discordnotify/)
-[![CI/CD Pipeline](https://github.com/AllianceAuth-Apps/aa-discordnotify/actions/workflows/ci-cd.yaml/badge.svg)](https://github.com/AllianceAuth-Apps/aa-discordnotify/actions/workflows/ci-cd.yaml)
+[![alliance auth](https://img.shields.io/badge/alliance_auth-4.x_%7C_5.x-blue)](https://gitlab.com/allianceauth/allianceauth)
+[![CI/CD](https://github.com/AllianceAuth-Apps/aa-discordnotify/actions/workflows/ci-cd.yaml/badge.svg)](https://github.com/AllianceAuth-Apps/aa-discordnotify/actions/workflows/ci-cd.yaml)
 [![codecov](https://codecov.io/github/AllianceAuth-Apps/aa-discordnotify/graph/badge.svg?token=Uyj2j2o0vJ)](https://codecov.io/github/AllianceAuth-Apps/aa-discordnotify)
-[![license](https://img.shields.io/badge/license-MIT-green)](https://gitlab.com/ErikKalkoken/aa-discordnotify/-/blob/master/LICENSE)
-[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)
-[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![chat](https://img.shields.io/discord/790364535294132234)](https://discord.gg/zmh52wnfvM)
 
-## Contents
+Forward Auth notifications to your users as direct messages on Discord.<br>
+Built for Alliance Auth.
 
-- [Overview](#overview)
-- [Installation](#installation)
-- [Settings](#settings)
-- [Change Log](CHANGELOG.md)
+**[Installation](#installation)** · **[Settings](#settings)** · **[Discord](https://discord.gg/zmh52wnfvM)**
 
-## Overview
+<img src="https://raw.githubusercontent.com/AllianceAuth-Apps/aa-discordnotify/main/assets/discord_notification.png" alt="Alliance Auth notification forwarded by Discord Notify on Discord">
+<br><br>
 
-This app automatically forwards Alliance Auth notifications to users on Discord.
+</div>
 
-### Features
+## Features
 
-- Auth notifications appear instantly as DM on Discord
-- Notifications are colored according to their level (e.g. INFO = blue)
-- Can be restricted to notifications for superusers only (e.g. to keep track of errors)
+- **Direct messages**: Users get their Auth notifications as direct messages on Discord, shortly after they are created
+- **Works with all apps**: Forwards the notifications of Alliance Auth and all installed apps, with no extra setup
+- **Colored by level**: See at a glance how important a notification is, e.g. blue for info and red for danger
+- **Marked as read**: Forwarded notifications are marked as read on Auth, so users don't have to read them twice. You can turn this off.
+- **Customizable recipients**: Forward notifications to all users, or just to superusers, e.g. to keep track of errors
 
-## Example
+> [!NOTE]
+> Discord Notify is an app for [Alliance Auth](https://gitlab.com/allianceauth/allianceauth), the popular community platform for managing EVE Online groups. You need a running Alliance Auth installation to use it.
 
-![example](https://i.imgur.com/eebZFQj.png)
+### Limitations
+
+- **Discord Proxy required**: Notifications can only be sent through [Discord Proxy](https://github.com/AllianceAuth-Apps/discordproxy), not through other bots like [AA-Discordbot](https://github.com/Solar-Helix-Independent-Transport/allianceauth-discordbot). You can run both alongside each other.
+- **Reachable users only**: Users only get notifications if they have activated the Discord service on Auth and allow direct messages from your Discord bot.
 
 ## Installation
 
-### Step 1 - Check preconditions
+### Step 1 - Check prerequisites
 
-1. Discord Notify is a plugin for Alliance Auth. If you don't have Alliance Auth running already, please install it first before proceeding. (see the official [AA installation guide](https://allianceauth.readthedocs.io/en/latest/installation/auth/allianceauth/) for details)
+Please make sure you have the following before continuing:
 
-1. Discord Notify needs [Discord Proxy](https://gitlab.com/ErikKalkoken/discordproxy) to function. Please make sure the server is up and running on your system, before continuing.
-
-1. Please also make sure you have the Discord service installed and setup in Alliance Auth.
+- The [Discord service](https://allianceauth.readthedocs.io/en/latest/features/services/discord.html) is installed and set up in Alliance Auth
+- [Discord Proxy](https://github.com/AllianceAuth-Apps/discordproxy) 1.6 or newer is up and running on your system
 
 ### Step 2 - Install app
 
@@ -51,29 +51,49 @@ Make sure you are in the virtual environment (venv) of your Alliance Auth instal
 pip install aa-discordnotify
 ```
 
-### Step 3 - Configure Auth settings
+### Step 3 - Configure settings
 
-Configure your Auth settings (`local.py`) as follows:
+Add `'discordnotify'` to `INSTALLED_APPS` in your `local.py`.
 
-- Add `"discordnotify"` to `INSTALLED_APPS`
-- For Docker installations: `DISCORDPROXY_HOST` must be set to your discord proxy container name e.g `allianceauth_discordproxy`.
-- Optional: Add additional settings if you want to change any defaults. See [Settings](#settings) for the full list.
+If you run Auth with Docker, also set `DISCORDPROXY_HOST` to the name of your Discord Proxy container, for example:
 
-### Step 4 - Finalize App installation
+```python
+DISCORDPROXY_HOST = "allianceauth_discordproxy"
+```
 
-Restart your supervisor services for Auth (no migration required).
+You can add additional settings if you want to change any defaults. See [Settings](#settings) for the full list.
 
-### Step 5 - Send test notification
+### Step 4 - Finalize installation
 
-To test that your installation was successful you can create a test notification to yourself by navigating to the relative route `/discordnotify/test` in your browser. The absolute URL depends on your Auth site. Example: For an Auth site with the URL `https://auth.example.com` the test URL would be:
+Copy static files:
+
+```bash
+python manage.py collectstatic --noinput
+```
+
+Restart your supervisor services for Auth.
+
+### Step 5 - Send a test notification
+
+To check that everything works, log in to Auth and open the page `/discordnotify/test` on your Auth site, for example:
 
 ```text
 https://auth.example.com/discordnotify/test
 ```
 
-When everything was setup correctly, you will receive a test notification on Discord.
+You should then receive a test notification on Discord.
 
-Congratulations you are now ready to use Discord Notify!
+Congratulations! You are now ready to use Discord Notify!
+
+## Updating
+
+```bash
+pip install -U aa-discordnotify
+
+python manage.py collectstatic --noinput
+```
+
+Finally restart your AA supervisor services.
 
 ## Settings
 
@@ -83,8 +103,18 @@ Note that all settings are optional and the app will use the documented default 
 
 Name | Description | Default
 -- | -- | --
-`DISCORDNOTIFY_ENABLED` | Set this to False to disable this app temporarily | `True`
+`DISCORDNOTIFY_ENABLED` | Whether notifications are forwarded. Set to `False` to turn off the app temporarily. | `True`
+`DISCORDNOTIFY_MARK_AS_VIEWED` | Whether notifications are marked as read on Auth once they have been sent to Discord. | `True`
+`DISCORDNOTIFY_SUPERUSER_ONLY` | Whether only superusers get their notifications forwarded. | `False`
+`DISCORDPROXY_HOST` | Hostname used to communicate with Discord Proxy. | `"localhost"`
 `DISCORDPROXY_PORT` | Port used to communicate with Discord Proxy. | `50051`
-`DISCORDPROXY_HOST` | Hostname used to communicate with Discord Proxy. | `localhost`
-`DISCORDNOTIFY_MARK_AS_VIEWED` | When enabled will mark all notifications as viewed that have been successfully submitted to Discord | `True`
-`DISCORDNOTIFY_SUPERUSER_ONLY` | When enabled only superusers will get their notifications forwarded. | `False`
+
+## Support & Contribution
+
+For bugs and feature requests, please open an [issue](https://github.com/AllianceAuth-Apps/aa-discordnotify/issues). For questions, join our [Discord](https://discord.gg/zmh52wnfvM) server.
+
+Contributions are welcome! Please discuss your idea on Discord first.
+
+## Credits
+
+"EVE", "EVE Online", "CCP", and all related logos and images are trademarks or registered trademarks of CCP hf.
