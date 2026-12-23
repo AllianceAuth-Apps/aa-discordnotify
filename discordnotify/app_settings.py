@@ -9,7 +9,7 @@ DISCORDPROXY_HOST = getattr(settings, "DISCORDPROXY_HOST", "localhost")
 """Host used to communicate with Discord Proxy."""
 
 DISCORDNOTIFY_SUPERUSER_ONLY = getattr(settings, "DISCORDNOTIFY_SUPERUSER_ONLY", False)
-"""When set to True, only superusers will be get their notifications forwarded."""
+"""When set to True, only superusers will get their notifications forwarded."""
 
 DISCORDNOTIFY_ENABLED = getattr(settings, "DISCORDNOTIFY_ENABLED", True)
 """Set to False to disable this app."""
