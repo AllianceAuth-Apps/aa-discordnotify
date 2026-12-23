@@ -8,7 +8,7 @@
 [![CI/CD](https://github.com/AllianceAuth-Apps/aa-discordnotify/actions/workflows/ci-cd.yaml/badge.svg)](https://github.com/AllianceAuth-Apps/aa-discordnotify/actions/workflows/ci-cd.yaml)
 [![codecov](https://codecov.io/github/AllianceAuth-Apps/aa-discordnotify/graph/badge.svg?token=Uyj2j2o0vJ)](https://codecov.io/github/AllianceAuth-Apps/aa-discordnotify)
 
-Forward Auth notifications to your users as direct messages on Discord.<br>
+Forward Auth notifications to your users on Discord.<br>
 Built for Alliance Auth.
 
 **[Installation](#installation)** · **[Settings](#settings)** · **[Discord](https://discord.gg/zmh52wnfvM)**
