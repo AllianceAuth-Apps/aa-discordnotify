@@ -5,6 +5,7 @@ from celery.exceptions import Retry
 from discordproxy.exceptions import (
     DiscordProxyException,
     DiscordProxyGrpcError,
+    DiscordProxyHttpError,
     DiscordProxyTimeoutError,
 )
 
@@ -314,3 +315,49 @@ class TestTasks(TestCase):
         # then
         _, kwargs = mock_retry.call_args
         self.assertEqual(kwargs["countdown"], 180)
+
+    def test_should_log_warning_when_discord_rejects_message(
+        self, mock_forward_notification_to_discord, mock_logger
+    ):
+        # given
+        mock_forward_notification_to_discord.side_effect = DiscordProxyHttpError(
+            status=403, code=50007, text="Cannot send messages to this user"
+        )
+
+        # when
+        result = task_forward_notification_to_discord.delay(
+            notification_id=1,
+            discord_uid=2,
+            title="title",
+            message="message",
+            level="INFO",
+            timestamp="abc",
+        )
+
+        # then
+        self.assertEqual(mock_forward_notification_to_discord.call_count, 1)
+        self.assertTrue(result.successful())
+        self.assertTrue(mock_logger.warning.called)
+        self.assertFalse(mock_logger.info.called)
+
+    def test_should_fail_on_other_http_errors(
+        self, mock_forward_notification_to_discord, mock_logger
+    ):
+        # given
+        mock_forward_notification_to_discord.side_effect = DiscordProxyHttpError(
+            status=500, code=0, text="Internal server error"
+        )
+
+        # when
+        result = task_forward_notification_to_discord.delay(
+            notification_id=1,
+            discord_uid=2,
+            title="title",
+            message="message",
+            level="INFO",
+            timestamp="abc",
+        )
+
+        # then
+        self.assertEqual(mock_forward_notification_to_discord.call_count, 1)
+        self.assertTrue(result.failed())
