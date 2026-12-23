@@ -1,7 +1,11 @@
 from unittest.mock import patch
 
 import grpc
-from discordproxy.exceptions import DiscordProxyException, DiscordProxyTimeoutError
+from discordproxy.exceptions import (
+    DiscordProxyException,
+    DiscordProxyGrpcError,
+    DiscordProxyTimeoutError,
+)
 
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
@@ -157,7 +161,7 @@ class TestIntegration(TestCase):
         obj.refresh_from_db()
         self.assertFalse(obj.viewed)
 
-    @patch(CORE_PATH + ".DISCORDNOTIFY_MARK_AS_VIEWED", False)
+    @patch(CORE_PATH + ".DISCORDNOTIFY_MARK_AS_VIEWED", True)
     @patch(SIGNALS_PATH + ".DISCORDNOTIFY_ENABLED", True)
     @patch(SIGNALS_PATH + ".DISCORDNOTIFY_SUPERUSER_ONLY", False)
     def test_should_not_mark_notification_as_viewed_when_failed(
@@ -212,7 +216,7 @@ class TestTasks(TestCase):
         )
 
         # then
-        self.assertTrue(mock_forward_notification_to_discord.call_count, 1)
+        self.assertEqual(mock_forward_notification_to_discord.call_count, 1)
         self.assertTrue(mock_logger.info.called)
 
     def test_should_retry_when_timeout_reached(
@@ -235,5 +239,51 @@ class TestTasks(TestCase):
         )
 
         # then
-        self.assertTrue(mock_forward_notification_to_discord.call_count, 2)
+        self.assertEqual(mock_forward_notification_to_discord.call_count, 2)
         self.assertTrue(mock_logger.warning.called)
+
+    def test_should_retry_when_discord_proxy_is_unavailable(
+        self, mock_forward_notification_to_discord, mock_logger
+    ):
+        # given
+        unavailable_exception = DiscordProxyGrpcError(
+            status=grpc.StatusCode.UNAVAILABLE, details="Connection refused"
+        )
+        mock_forward_notification_to_discord.side_effect = [unavailable_exception, None]
+
+        # when
+        task_forward_notification_to_discord.delay(
+            notification_id=1,
+            discord_uid=2,
+            title="title",
+            message="message",
+            level="INFO",
+            timestamp="abc",
+        )
+
+        # then
+        self.assertEqual(mock_forward_notification_to_discord.call_count, 2)
+        self.assertTrue(mock_logger.warning.called)
+
+    def test_should_not_retry_on_other_grpc_errors(
+        self, mock_forward_notification_to_discord, mock_logger
+    ):
+        # given
+        mock_forward_notification_to_discord.side_effect = DiscordProxyGrpcError(
+            status=grpc.StatusCode.INTERNAL, details="Internal error"
+        )
+
+        # when
+        result = task_forward_notification_to_discord.delay(
+            notification_id=1,
+            discord_uid=2,
+            title="title",
+            message="message",
+            level="INFO",
+            timestamp="abc",
+        )
+
+        # then
+        self.assertEqual(mock_forward_notification_to_discord.call_count, 1)
+        self.assertTrue(result.failed())
+        self.assertFalse(mock_logger.warning.called)
