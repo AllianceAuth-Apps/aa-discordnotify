@@ -17,7 +17,6 @@ from django.urls import reverse
 from allianceauth.notifications import notify
 from allianceauth.notifications.models import Notification
 from allianceauth.services.modules.discord.models import DiscordUser
-from app_utils.testing import create_fake_user
 
 from discordnotify import views
 from discordnotify.signals import forward_new_notifications
@@ -33,7 +32,7 @@ TASKS_PATH = "discordnotify.tasks"
 @override_settings(CELERY_ALWAYS_EAGER=True)
 class TestIntegration(TestCase):
     def setUp(self) -> None:
-        self.user = create_fake_user(1001, "Bruce Wayne")
+        self.user = User.objects.create_user("Bruce Wayne")
 
     @patch(SIGNALS_PATH + ".DISCORDNOTIFY_ENABLED", True)
     @patch(SIGNALS_PATH + ".DISCORDNOTIFY_SUPERUSER_ONLY", False)
