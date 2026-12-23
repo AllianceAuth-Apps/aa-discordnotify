@@ -1,3 +1,9 @@
+# This file expects an .env file to exist that defines MANAGE_PY_PATH
+# For example MANAGE_PY_PATH=/home/allianceserver/venv/myauth/manage.py
+
+-include .env
+export
+
 appname = aa-discordnotify
 package = discordnotify
 
@@ -5,8 +11,7 @@ help:
 	@echo "Makefile for $(appname)"
 
 coverage:
-	coverage run ../myauth/manage.py test $(package).tests --keepdb --failfast && coverage html && coverage report -m
+	coverage run $(MANAGE_PY_PATH) test $(package) --keepdb --failfast && coverage html && coverage report -m
 
 test:
-	# runs a full test incl. re-creating of the test DB
-	python ../myauth/manage.py test $(package) --failfast --debug-mode -v 2
+	python $(MANAGE_PY_PATH) test $(package) --keepdb --failfast
